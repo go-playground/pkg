@@ -34,10 +34,7 @@ func (l *LimitedReader) Read(p []byte) (n int, err error) {
 	}
 	n, err = l.R.Read(p)
 	l.N -= int64(n)
-	if err != nil {
-		return
-	}
-	if l.N < 0 {
+	if l.N < 0 && (err == nil || err == io.EOF) {
 		return n, ErrLimitedReaderEOF
 	}
 	return
