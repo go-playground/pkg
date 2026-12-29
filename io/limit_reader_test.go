@@ -1,8 +1,10 @@
 package ioext
 
 import (
+	"io"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 func TestLimitedReader_Read(t *testing.T) {
@@ -72,5 +74,21 @@ func TestLimitedReader_Read(t *testing.T) {
 				t.Errorf("LimitedReader.Read() = %v, want %v", gotN, tt.wantN)
 			}
 		})
+	}
+}
+
+func TestLimitedReaderFinalDataWithEOF(t *testing.T) {
+	for _, tc := range []struct {
+		input   string
+		wantErr error
+	}{
+		{"abc", nil},
+		{"abcd", ErrLimitedReaderEOF},
+	} {
+		r := LimitReader(iotest.DataErrReader(strings.NewReader(tc.input)), 3)
+		data, err := io.ReadAll(r)
+		if string(data) != tc.input || err != tc.wantErr {
+			t.Errorf("ReadAll(%q) = %q, %v; want %q, %v", tc.input, data, err, tc.input, tc.wantErr)
+		}
 	}
 }
